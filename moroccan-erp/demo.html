@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moroccan ERP - Live Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div id="app"></div>
+
+    <script>
+        // State
+        const state = {
+            customers: [
+                { id: 1, code: 'CUS001', name: 'Alpha Trading SARL', ice: '001234567890123', city: 'Casablanca', balance: 50000 },
+                { id: 2, code: 'CUS002', name: 'Beta Services', ice: '002345678901234', city: 'Rabat', balance: 25000 },
+            ],
+            products: [
+                { id: 1, sku: 'PRD001', name: 'Produit Alpha', price: 450, vat: 20 },
+                { id: 2, sku: 'PRD002', name: 'Produit Beta', price: 120, vat: 14 },
+            ],
+            employees: [
+                { id: 1, name: 'Ahmed Mohammed', salary: 8000, department: 'Comptabilité' },
+                { id: 2, name: 'Fatima Zahra', salary: 12000, department: 'Ventes' },
+            ],
+            currentView: 'dashboard'
+        };
+
+        // TVA Calculator
+        function calcTVA(ht, rate) {
+            return {
+                ht: ht,
+                tva: ht * (rate / 100),
+                ttc: ht * (1 + rate / 100)
+            };
+        }
+
+        // Payroll Calculator
+        function calcPayroll(salary, years = 5) {
+            const cnss = Math.min(salary, 6000) * 0.0674;
+            const amo = salary * 0.005;
+            
+            let seniorityRate = 0;
+            if (years >= 25) seniorityRate = 0.25;
+            else if (years >= 20) seniorityRate = 0.20;
+            else if (years >= 12) seniorityRate = 0.15;
+            else if (years >= 5) seniorityRate = 0.10;
+            else if (years >= 2) seniorityRate = 0.05;
+            
+            const seniority = salary * seniorityRate;
+            const gross = salary + seniority;
+            const net = gross - cnss - amo;
+            
+            return { salary, cnss, amo, seniority, gross, net };
+        }
+
+        // Render
+        function render() {
+            const app = document.getElementById('app');
+            
+            app.innerHTML = `
+                <nav class="bg-green-600 text-white p-4 shadow-lg">
+                    <div class="max-w-7xl mx-auto flex justify-between items-center">
+                        <h1 class="text-xl font-bold">🇲🇦 Moroccan ERP</h1>
+                        <div class="flex gap-4">
+                            <button onclick="state.currentView='dashboard'; render()" class="hover:underline">Dashboard</button>
+                            <button onclick="state.currentView='customers'; render()" class="hover:underline">Clients</button>
+                            <button onclick="state.currentView='payroll'; render()" class="hover:underline">Paie</button>
+                            <button onclick="state.currentView='tva'; render()" class="hover:underline">TVA</button>
+                        </div>
+                    </div>
+                </nav>
+
+                <main class="max-w-7xl mx-auto p-6">
+                    ${renderView()}
+                </main>
+            `;
+        }
+
+        function renderView() {
+            switch(state.currentView) {
+                case 'customers': return renderCustomers();
+                case 'payroll': return renderPayroll();
+                case 'tva': return renderTVA();
+                default: return renderDashboard();
+            }
+        }
+
+        function renderDashboard() {
+            return `
+                <h2 class="text-2xl font-bold mb-6">Tableau de bord</h2>
+                
+                <div class="grid grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow">
+                        <p class="text-gray-500">Clients</p>
+                        <p class="text-3xl font-bold text-blue-600">${state.customers.length}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow">
+                        <p class="text-gray-500">Produits</p>
+                        <p class="text-3xl font-bold text-purple-600">${state.products.length}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow">
+                        <p class="text-gray-500">Employés</p>
+                        <p class="text-3xl font-bold text-pink-600">${state.employees.length}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow">
+                        <p class="text-gray-500">CA Total</p>
+                        <p class="text-3xl font-bold text-green-600">75,000 MAD</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    ${[
+                        { name: 'Comptabilité', icon: '📊', color: 'blue' },
+                        { name: 'Ventes', icon: '🛒', color: 'purple' },
+                        { name: 'Achats', icon: '📦', color: 'orange' },
+                        { name: 'Stock', icon: '🏪', color: 'teal' },
+                        { name: 'Facturation', icon: '🧾', color: 'green' },
+                        { name: 'RH & Paie', icon: '👥', color: 'pink' },
+                    ].map(m => `
+                        <div class="bg-white p-6 rounded-xl shadow hover:shadow-lg cursor-pointer transition-shadow">
+                            <span class="text-3xl">${m.icon}</span>
+                            <h3 class="font-semibold mt-2">${m.name}</h3>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="mt-8 bg-green-50 p-6 rounded-xl border border-green-200">
+                    <h3 class="font-bold text-green-800 mb-4">🇲🇦 Fonctionnalités Marocaines</h3>
+                    <div class="grid grid-cols-4 gap-4 text-sm text-green-700">
+                        <div>✓ TVA (7%, 10%, 14%, 20%)</div>
+                        <div>✓ IR avec déductions</div>
+                        <div>✓ CNSS/AMO</div>
+                        <div>✓ Prime ancienneté</div>
+                        <div>✓ ICE/RC/IF</div>
+                        <div>✓ CGNC</div>
+                        <div>✓ Bilan/CPC</div>
+                        <div>✓ Déclaration TVA</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCustomers() {
+            return `
+                <h2 class="text-2xl font-bold mb-6">Clients</h2>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ICE</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ville</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Solde</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${state.customers.map(c => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-mono">${c.code}</td>
+                                    <td class="px-6 py-4 font-medium">${c.name}</td>
+                                    <td class="px-6 py-4 text-gray-500">${c.ice}</td>
+                                    <td class="px-6 py-4">${c.city}</td>
+                                    <td class="px-6 py-4 text-right font-medium">${c.balance.toLocaleString()} MAD</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderPayroll() {
+            const payroll = state.employees.map(e => calcPayroll(e.salary, 5));
+            
+            return `
+                <h2 class="text-2xl font-bold mb-6">Calcul Paie (Maroc)</h2>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employé</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Salaire Base</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ancienneté</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">CNSS</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">AMO</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Net</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${state.employees.map((e, i) => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-4 font-medium">${e.name}</td>
+                                    <td class="px-4 py-4 text-right">${e.salary.toLocaleString()} MAD</td>
+                                    <td class="px-4 py-4 text-right text-green-600">+${payroll[i].seniority.toFixed(0)} MAD</td>
+                                    <td class="px-4 py-4 text-right text-red-600">-${payroll[i].cnss.toFixed(2)} MAD</td>
+                                    <td class="px-4 py-4 text-right text-red-600">-${payroll[i].amo.toFixed(2)} MAD</td>
+                                    <td class="px-4 py-4 text-right font-bold text-blue-600">${payroll[i].net.toFixed(2)} MAD</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 p-4 bg-blue-50 rounded-lg text-sm">
+                    <p><strong>CNSS:</strong> 6.74% (plafond 6000 MAD) | <strong>AMO:</strong> 0.50% | <strong>Ancienneté:</strong> 10% (5 ans)</p>
+                </div>
+            `;
+        }
+
+        function renderTVA() {
+            const amounts = [1000, 5000, 10000];
+            const rates = [7, 10, 14, 20];
+            
+            return `
+                <h2 class="text-2xl font-bold mb-6">Calculateur TVA (Maroc)</h2>
+                
+                <div class="bg-white rounded-xl shadow p-6 mb-6">
+                    <h3 class="font-semibold mb-4">Taux de TVA au Maroc</h3>
+                    <div class="grid grid-cols-4 gap-4">
+                        ${rates.map(r => `
+                            <div class="p-4 bg-gray-50 rounded-lg text-center">
+                                <p class="text-2xl font-bold">${r}%</p>
+                                <p class="text-xs text-gray-500">${r === 20 ? 'Normal' : r === 14 ? 'Réduit' : r === 10 ? 'Réduit' : 'Super réduit'}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Montant HT</th>
+                                ${rates.map(r => `<th class="px-4 py-3 text-right">TVA ${r}%</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${amounts.map(a => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-4 font-medium">${a.toLocaleString()} MAD</td>
+                                    ${rates.map(r => {
+                                        const result = calcTVA(a, r);
+                                        return `<td class="px-4 py-4 text-right">${result.ttc.toLocaleString()} MAD</td>`;
+                                    }).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>

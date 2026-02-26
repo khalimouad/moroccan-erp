@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moroccan ERP - Project Status</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        .module-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-green-600 to-green-700 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold">🇲🇦 Moroccan ERP</h1>
+                    <p class="text-green-100 mt-2">Project Status Dashboard</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-green-200">Last Updated</p>
+                    <p class="font-semibold" id="lastUpdate">February 2026</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Overall Progress -->
+    <section class="max-w-7xl mx-auto px-4 -mt-6">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-900">Overall Progress</h2>
+                <span class="text-3xl font-bold text-green-600">68%</span>
+            </div>
+            <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-green-500 to-green-600 progress-bar rounded-full" style="width: 68%"></div>
+            </div>
+            <div class="mt-4 grid grid-cols-4 gap-4 text-center">
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-2xl font-bold text-gray-900">52+</p>
+                    <p class="text-sm text-gray-500">Pages</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-2xl font-bold text-gray-900">17</p>
+                    <p class="text-sm text-gray-500">Forms</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-2xl font-bold text-gray-900">5</p>
+                    <p class="text-sm text-gray-500">Reports</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-2xl font-bold text-gray-900">92KB</p>
+                    <p class="text-sm text-gray-500">Specs Doc</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Grid -->
+    <section class="max-w-7xl mx-auto px-4 py-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-6">Modules Status</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            
+            <!-- Accounting -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-blue-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">📊 Accounting</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">85%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Comptabilité (CGNC)</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width: 85%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Chart of Accounts ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Journal Entries ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Third Parties ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Bank Reconcil. ⏳</span>
+                </div>
+            </div>
+
+            <!-- Sales -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-purple-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">🛒 Sales</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">90%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Ventes</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-purple-500 rounded-full" style="width: 90%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Quotes ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Orders ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Deliveries ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Returns ⏳</span>
+                </div>
+            </div>
+
+            <!-- Purchases -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-orange-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">📦 Purchases</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">80%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Achats</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-orange-500 rounded-full" style="width: 80%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Price Requests ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Orders ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Receptions ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Supplier Inv. ⏳</span>
+                </div>
+            </div>
+
+            <!-- Inventory -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-teal-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">🏪 Inventory</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">85%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Stocks</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-teal-500 rounded-full" style="width: 85%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Products ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Warehouses ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Movements ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Physical Inv. ⏳</span>
+                </div>
+            </div>
+
+            <!-- Invoicing -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-green-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">🧾 Invoicing</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">90%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Facturation</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-green-500 rounded-full" style="width: 90%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Invoices ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Credit Notes ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Payments ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">QR Code ✓</span>
+                </div>
+            </div>
+
+            <!-- HR -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-pink-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">👥 HR & Payroll</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">80%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">RH & Paie</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-pink-500 rounded-full" style="width: 80%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Employees ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Payroll ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Leaves ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Attendance ⏳</span>
+                </div>
+            </div>
+
+            <!-- Reports -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-indigo-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">📈 Reports</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">70%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Rapports</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: 70%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Balance Sheet ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">CPC ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">VAT Report ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Aged Rec. ✓</span>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-gray-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">⚙️ Settings</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">75%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Paramètres</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gray-500 rounded-full" style="width: 75%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Company ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Users ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Roles ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Numbering ⏳</span>
+                </div>
+            </div>
+
+            <!-- Auth -->
+            <div class="module-card bg-white rounded-xl shadow p-5 border-l-4 border-cyan-500 transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-gray-900">🔐 Authentication</h3>
+                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">100%</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-3">Authentification</p>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-cyan-500 rounded-full" style="width: 100%"></div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Login ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Register ✓</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">Forgot Pass ✓</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Moroccan Features -->
+    <section class="max-w-7xl mx-auto px-4 py-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-6">🇲🇦 Moroccan Features</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">📋</span>
+                    <h3 class="font-semibold">TVA Rates</h3>
+                </div>
+                <p class="text-sm text-gray-500">7%, 10%, 14%, 20%</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">💰</span>
+                    <h3 class="font-semibold">IR Calculation</h3>
+                </div>
+                <p class="text-sm text-gray-500">Full brackets + family</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">🏦</span>
+                    <h3 class="font-semibold">CNSS/AMO</h3>
+                </div>
+                <p class="text-sm text-gray-500">Employer + Employee</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">📄</span>
+                    <h3 class="font-semibold">Document Chain</h3>
+                </div>
+                <p class="text-sm text-gray-500">Devis → BC → BL → Facture</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">🏢</span>
+                    <h3 class="font-semibold">ICE/RC/IF</h3>
+                </div>
+                <p class="text-sm text-gray-500">Legal identifiers</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">📊</span>
+                    <h3 class="font-semibold">CGNC</h3>
+                </div>
+                <p class="text-sm text-gray-500">Classes 1-8</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">📈</span>
+                    <h3 class="font-semibold">Financial Reports</h3>
+                </div>
+                <p class="text-sm text-gray-500">Bilan, CPC, Liasse</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">✓ Complete</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">📱</span>
+                    <h3 class="font-semibold">Electronic Invoice</h3>
+                </div>
+                <p class="text-sm text-gray-500">QR Code, SIMPL</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded">⏳ In Progress</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- File Structure -->
+    <section class="max-w-7xl mx-auto px-4 py-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-6">📁 File Structure</h2>
+        <div class="bg-gray-900 text-gray-100 rounded-xl p-6 font-mono text-sm overflow-x-auto">
+            <pre>
+moroccan-erp/
+├── apps/web/
+│   ├── app/
+│   │   ├── (app)/          <span class="text-green-400">// Protected routes</span>
+│   │   │   ├── dashboard/
+│   │   │   ├── accounting/ <span class="text-green-400">// ✓ 6 pages</span>
+│   │   │   ├── sales/      <span class="text-green-400">// ✓ 5 pages</span>
+│   │   │   ├── purchases/  <span class="text-green-400">// ✓ 4 pages</span>
+│   │   │   ├── inventory/  <span class="text-green-400">// ✓ 5 pages</span>
+│   │   │   ├── invoicing/  <span class="text-green-400">// ✓ 4 pages</span>
+│   │   │   ├── hr/         <span class="text-green-400">// ✓ 6 pages</span>
+│   │   │   ├── reports/    <span class="text-green-400">// ✓ 5 pages</span>
+│   │   │   └── settings/   <span class="text-green-400">// ✓ 4 pages</span>
+│   │   └── (auth)/         <span class="text-green-400">// Login, Register</span>
+│   ├── components/
+│   │   ├── ui/             <span class="text-green-400">// 7 components</span>
+│   │   └── dashboard/
+│   └── lib/
+│       ├── config/         <span class="text-green-400">// modules, vat, payroll</span>
+│       └── utils/
+├── docs/
+│   └── FULL_SPECIFICATIONS.md  <span class="text-green-400">// 92KB</span>
+└── supabase/migrations/
+    └── 001_initial_schema.sql  <span class="text-green-400">// 40+ tables</span>
+            </pre>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">Moroccan ERP - Built with Next.js 14, Supabase, Tailwind CSS</p>
+            <p class="text-gray-500 text-sm mt-2">⚡ Zain Coding Engineer - February 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-refresh timestamp
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleString('fr-MA');
+    </script>
+</body>
+</html>

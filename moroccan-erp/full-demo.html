@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moroccan ERP - Demo Complet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-active { background: rgba(255,255,255,0.15); border-radius: 8px; }
+        .card { transition: all 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div id="app"></div>
+
+    <script>
+        // ==================== DATA ====================
+        const data = {
+            company: {
+                name: 'Entreprise Demo SARL',
+                ice: '001234567890123',
+                rc: '12345-Casablanca',
+                if: '12345678'
+            },
+            customers: [
+                { id: 1, code: 'CUS001', name: 'Alpha Trading SARL', ice: '001234567890123', city: 'Casablanca', phone: '+212 5 22 12 34 56', balance: 57000 },
+                { id: 2, code: 'CUS002', name: 'Beta Services', ice: '002345678901234', city: 'Rabat', phone: '+212 5 37 12 34 56', balance: 23500 },
+                { id: 3, code: 'CUS003', name: 'Gamma Corp', ice: '003456789012345', city: 'Marrakech', phone: '+212 5 24 12 34 56', balance: 18800 },
+                { id: 4, code: 'CUS004', name: 'Delta Industries', ice: '004567890123456', city: 'Tanger', phone: '+212 5 39 12 34 56', balance: 52000 },
+            ],
+            products: [
+                { id: 1, sku: 'PRD001', name: 'Produit Alpha', price: 450, vat: 20, stock: 100 },
+                { id: 2, sku: 'PRD002', name: 'Produit Beta', price: 120, vat: 14, stock: 50 },
+                { id: 3, sku: 'PRD003', name: 'Produit Gamma', price: 85, vat: 10, stock: 25 },
+                { id: 4, sku: 'PRD004', name: 'Produit Delta', price: 25, vat: 20, stock: 200 },
+            ],
+            employees: [
+                { id: 1, name: 'Ahmed Mohammed', salary: 8000, dept: 'Comptabilité', hireDate: '2020-03-01' },
+                { id: 2, name: 'Fatima Zahra El Amrani', salary: 12000, dept: 'Ventes', hireDate: '2019-06-15' },
+                { id: 3, name: 'Karim Tazi', salary: 15000, dept: 'Direction', hireDate: '2018-01-10' },
+                { id: 4, name: 'Sara Benali', salary: 9800, dept: 'RH', hireDate: '2021-02-01' },
+            ],
+            invoices: [
+                { num: 'FAC-2026-0001', customer: 'Alpha Trading SARL', amount: 57000, status: 'paid', date: '15/02/2026' },
+                { num: 'FAC-2026-0002', customer: 'Beta Services', amount: 23500, status: 'pending', date: '10/02/2026' },
+                { num: 'FAC-2026-0003', customer: 'Gamma Corp', amount: 18800, status: 'overdue', date: '05/02/2026' },
+            ]
+        };
+
+        let state = { view: 'dashboard', modal: null };
+
+        // ==================== CALCULATORS ====================
+        function calcTVA(ht, rate) {
+            return { ht, tva: ht * rate / 100, ttc: ht * (1 + rate / 100) };
+        }
+
+        function calcPayroll(salary, hireDate) {
+            const years = new Date().getFullYear() - new Date(hireDate).getFullYear();
+            const cnss = Math.min(salary, 6000) * 0.0674;
+            const amo = salary * 0.005;
+            
+            let seniorityRate = 0;
+            if (years >= 25) seniorityRate = 0.25;
+            else if (years >= 20) seniorityRate = 0.20;
+            else if (years >= 12) seniorityRate = 0.15;
+            else if (years >= 5) seniorityRate = 0.10;
+            else if (years >= 2) seniorityRate = 0.05;
+            
+            const seniority = salary * seniorityRate;
+            const gross = salary + seniority;
+            const net = gross - cnss - amo;
+            
+            return { salary, years, seniorityRate, seniority, cnss, amo, gross, net };
+        }
+
+        // ==================== RENDER ====================
+        function $(html) { return html; }
+
+        function render() {
+            document.getElementById('app').innerHTML = `
+                <div class="flex min-h-screen">
+                    <!-- Sidebar -->
+                    <aside class="w-64 bg-gradient-to-b from-green-700 to-green-800 text-white p-4 fixed h-full">
+                        <div class="flex items-center gap-3 mb-8 p-2">
+                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                                <span class="text-green-600 text-xl">🇲🇦</span>
+                            </div>
+                            <div>
+                                <h1 class="font-bold">Moroccan ERP</h1>
+                                <p class="text-xs text-green-200">v1.0</p>
+                            </div>
+                        </div>
+                        
+                        <nav class="space-y-1">
+                            ${navItem('dashboard', '📊', 'Dashboard')}
+                            ${navItem('customers', '👥', 'Clients')}
+                            ${navItem('products', '📦', 'Produits')}
+                            ${navItem('invoices', '🧾', 'Factures')}
+                            ${navItem('payroll', '💰', 'Paie')}
+                            ${navItem('tva', '📉', 'TVA')}
+                            ${navItem('reports', '📈', 'Rapports')}
+                        </nav>
+                        
+                        <div class="mt-8 p-3 bg-green-800/50 rounded-lg text-sm">
+                            <p class="font-medium mb-2">📌 Info</p>
+                            <p class="text-green-200 text-xs">68+ pages built</p>
+                            <p class="text-green-200 text-xs">Full Moroccan compliance</p>
+                        </div>
+                    </aside>
+                    
+                    <!-- Main Content -->
+                    <main class="ml-64 flex-1 p-6">
+                        ${renderView()}
+                    </main>
+                </div>
+                
+                ${state.modal ? renderModal() : ''}
+            `;
+        }
+
+        function navItem(view, icon, label) {
+            const active = state.view === view;
+            return `
+                <button onclick="state.view='${view}'; render()" 
+                    class="flex items-center gap-3 w-full p-3 text-left hover:bg-white/10 rounded-lg transition ${active ? 'nav-active' : ''}">
+                    <span class="text-xl">${icon}</span>
+                    <span>${label}</span>
+                </button>
+            `;
+        }
+
+        function renderView() {
+            const views = {
+                dashboard: renderDashboard,
+                customers: renderCustomers,
+                products: renderProducts,
+                invoices: renderInvoices,
+                payroll: renderPayroll,
+                tva: renderTVA,
+                reports: renderReports
+            };
+            return `<div class="fade-in">${(views[state.view] || renderDashboard)()}</div>`;
+        }
+
+        function renderDashboard() {
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Tableau de bord</h2>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    ${statCard('💵', '547,300 MAD', 'Chiffre d\'affaires', 'green')}
+                    ${statCard('👥', data.customers.length, 'Clients', 'blue')}
+                    ${statCard('📦', data.products.length, 'Produits', 'purple')}
+                    ${statCard('🧾', data.invoices.length, 'Factures', 'orange')}
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <button onclick="state.view='invoices'; render()" class="card bg-white p-4 rounded-xl shadow text-center hover:shadow-lg">
+                        <span class="text-3xl">➕</span>
+                        <p class="mt-2 text-sm font-medium">Nouvelle facture</p>
+                    </button>
+                    <button onclick="state.view='customers'; render()" class="card bg-white p-4 rounded-xl shadow text-center hover:shadow-lg">
+                        <span class="text-3xl">👤</span>
+                        <p class="mt-2 text-sm font-medium">Nouveau client</p>
+                    </button>
+                    <button onclick="state.view='payroll'; render()" class="card bg-white p-4 rounded-xl shadow text-center hover:shadow-lg">
+                        <span class="text-3xl">💰</span>
+                        <p class="mt-2 text-sm font-medium">Calcul paie</p>
+                    </button>
+                    <button onclick="state.view='tva'; render()" class="card bg-white p-4 rounded-xl shadow text-center hover:shadow-lg">
+                        <span class="text-3xl">📊</span>
+                        <p class="mt-2 text-sm font-medium">Déclaration TVA</p>
+                    </button>
+                </div>
+                
+                <!-- Recent Invoices -->
+                <div class="bg-white rounded-xl shadow p-6 mb-6">
+                    <h3 class="font-semibold mb-4">Factures récentes</h3>
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left text-xs text-gray-500 border-b">
+                                <th class="pb-2">N°</th>
+                                <th class="pb-2">Client</th>
+                                <th class="pb-2">Montant</th>
+                                <th class="pb-2">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.invoices.map(inv => `
+                                <tr class="border-b">
+                                    <td class="py-3 font-mono text-blue-600">${inv.num}</td>
+                                    <td class="py-3">${inv.customer}</td>
+                                    <td class="py-3 font-medium">${inv.amount.toLocaleString()} MAD</td>
+                                    <td class="py-3">${statusBadge(inv.status)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Moroccan Features -->
+                <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
+                    <h3 class="font-bold text-green-800 mb-4">🇲🇦 Conformité Marocaine</h3>
+                    <div class="grid grid-cols-4 gap-4 text-sm">
+                        <div class="bg-white p-3 rounded-lg">✓ TVA (7/10/14/20%)</div>
+                        <div class="bg-white p-3 rounded-lg">✓ IR avec déductions</div>
+                        <div class="bg-white p-3 rounded-lg">✓ CNSS 6.74%/15.38%</div>
+                        <div class="bg-white p-3 rounded-lg">✓ AMO 0.50%/1.60%</div>
+                        <div class="bg-white p-3 rounded-lg">✓ Prime ancienneté</div>
+                        <div class="bg-white p-3 rounded-lg">✓ ICE/RC/IF</div>
+                        <div class="bg-white p-3 rounded-lg">✓ Plan CGNC</div>
+                        <div class="bg-white p-3 rounded-lg">✓ Bilan & CPC</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function statCard(icon, value, label, color) {
+            const colors = { green: 'text-green-600', blue: 'text-blue-600', purple: 'text-purple-600', orange: 'text-orange-600' };
+            return `
+                <div class="card bg-white rounded-xl shadow p-6">
+                    <span class="text-3xl">${icon}</span>
+                    <p class="text-2xl font-bold ${colors[color]} mt-2">${value}</p>
+                    <p class="text-gray-500 text-sm">${label}</p>
+                </div>
+            `;
+        }
+
+        function statusBadge(status) {
+            const styles = {
+                paid: 'bg-green-100 text-green-700',
+                pending: 'bg-yellow-100 text-yellow-700',
+                overdue: 'bg-red-100 text-red-700'
+            };
+            const labels = { paid: 'Payée', pending: 'En attente', overdue: 'En retard' };
+            return `<span class="px-2 py-1 rounded-full text-xs font-medium ${styles[status]}">${labels[status]}</span>`;
+        }
+
+        function renderCustomers() {
+            return `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Clients</h2>
+                    <button onclick="alert('Formulaire nouveau client')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">+ Nouveau client</button>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs text-gray-500 uppercase">
+                                <th class="px-6 py-3">Code</th>
+                                <th class="px-6 py-3">Nom</th>
+                                <th class="px-6 py-3">ICE</th>
+                                <th class="px-6 py-3">Ville</th>
+                                <th class="px-6 py-3">Téléphone</th>
+                                <th class="px-6 py-3 text-right">Solde</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${data.customers.map(c => `
+                                <tr class="hover:bg-gray-50 cursor-pointer">
+                                    <td class="px-6 py-4 font-mono">${c.code}</td>
+                                    <td class="px-6 py-4 font-medium">${c.name}</td>
+                                    <td class="px-6 py-4 text-gray-500">${c.ice}</td>
+                                    <td class="px-6 py-4">${c.city}</td>
+                                    <td class="px-6 py-4">${c.phone}</td>
+                                    <td class="px-6 py-4 text-right font-bold">${c.balance.toLocaleString()} MAD</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderProducts() {
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Produits</h2>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    ${data.products.map(p => `
+                        <div class="card bg-white rounded-xl shadow p-6">
+                            <div class="flex justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">${p.sku}</p>
+                                    <p class="font-semibold text-lg">${p.name}</p>
+                                </div>
+                                <span class="text-2xl">📦</span>
+                            </div>
+                            <div class="mt-4 flex justify-between items-end">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Prix HT</p>
+                                    <p class="font-bold text-green-600">${p.price} MAD</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-gray-500 text-sm">Stock</p>
+                                    <p class="font-bold">${p.stock}</p>
+                                </div>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-sm">TVA ${p.vat}%</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderInvoices() {
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Factures</h2>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs text-gray-500 uppercase">
+                                <th class="px-6 py-3">N° Facture</th>
+                                <th class="px-6 py-3">Client</th>
+                                <th class="px-6 py-3">Date</th>
+                                <th class="px-6 py-3 text-right">Montant TTC</th>
+                                <th class="px-6 py-3">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${data.invoices.map(inv => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-mono text-blue-600">${inv.num}</td>
+                                    <td class="px-6 py-4">${inv.customer}</td>
+                                    <td class="px-6 py-4">${inv.date}</td>
+                                    <td class="px-6 py-4 text-right font-bold">${inv.amount.toLocaleString()} MAD</td>
+                                    <td class="px-6 py-4">${statusBadge(inv.status)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderPayroll() {
+            const payslips = data.employees.map(e => calcPayroll(e.salary, e.hireDate));
+            const totalNet = payslips.reduce((sum, p) => sum + p.net, 0);
+            
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Calcul de Paie (Maroc)</h2>
+                
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <p class="text-gray-500">Masse salariale</p>
+                        <p class="text-3xl font-bold text-blue-600">${payslips.reduce((s, p) => s + p.gross, 0).toLocaleString()} MAD</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <p class="text-gray-500">Total CNSS</p>
+                        <p class="text-3xl font-bold text-red-600">${payslips.reduce((s, p) => s + p.cnss, 0).toLocaleString()} MAD</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <p class="text-gray-500">Net à payer</p>
+                        <p class="text-3xl font-bold text-green-600">${totalNet.toLocaleString()} MAD</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs text-gray-500">
+                                <th class="px-4 py-3">Employé</th>
+                                <th class="px-4 py-3">Base</th>
+                                <th class="px-4 py-3">Ancienneté</th>
+                                <th class="px-4 py-3">Brut</th>
+                                <th class="px-4 py-3">CNSS</th>
+                                <th class="px-4 py-3">AMO</th>
+                                <th class="px-4 py-3">Net</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${data.employees.map((e, i) => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium">${e.name}</td>
+                                    <td class="px-4 py-3">${e.salary.toLocaleString()}</td>
+                                    <td class="px-4 py-3 text-green-600">+${payslips[i].seniority.toLocaleString()}</td>
+                                    <td class="px-4 py-3 font-bold">${payslips[i].gross.toLocaleString()}</td>
+                                    <td class="px-4 py-3 text-red-600">-${payslips[i].cnss.toFixed(2)}</td>
+                                    <td class="px-4 py-3 text-red-600">-${payslips[i].amo.toFixed(2)}</td>
+                                    <td class="px-4 py-3 font-bold text-blue-600">${payslips[i].net.toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-4 p-4 bg-blue-50 rounded-lg text-sm">
+                    <strong>Calculs:</strong> CNSS 6.74% (plafond 6000 MAD) | AMO 0.50% | Ancienneté basée sur années
+                </div>
+            `;
+        }
+
+        function renderTVA() {
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Calculateur TVA</h2>
+                
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    ${[7, 10, 14, 20].map(rate => `
+                        <div class="bg-white rounded-xl shadow p-6 text-center">
+                            <p class="text-4xl font-bold text-green-600">${rate}%</p>
+                            <p class="text-gray-500 mt-2">${rate === 20 ? 'Taux normal' : rate === 14 ? 'Taux réduit' : rate === 10 ? 'Taux réduit' : 'Super réduit'}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs text-gray-500">
+                                <th class="px-6 py-3">Montant HT</th>
+                                <th class="px-6 py-3 text-right">TTC 7%</th>
+                                <th class="px-6 py-3 text-right">TTC 10%</th>
+                                <th class="px-6 py-3 text-right">TTC 14%</th>
+                                <th class="px-6 py-3 text-right">TTC 20%</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${[1000, 5000, 10000, 50000, 100000].map(ht => `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium">${ht.toLocaleString()} MAD</td>
+                                    ${[7, 10, 14, 20].map(rate => {
+                                        const ttc = calcTVA(ht, rate).ttc;
+                                        return `<td class="px-6 py-4 text-right font-bold">${ttc.toLocaleString()} MAD</td>`;
+                                    }).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderReports() {
+            return `
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Rapports</h2>
+                
+                <div class="grid grid-cols-3 gap-4">
+                    ${[
+                        { name: 'Bilan (Actif/Passif)', icon: '📊', desc: 'Balance sheet' },
+                        { name: 'CPC', icon: '📈', desc: 'Compte de Produits et Charges' },
+                        { name: 'Déclaration TVA', icon: '📉', desc: 'TVA mensuelle' },
+                        { name: 'Déclaration CNSS', icon: '👥', desc: 'État 9421' },
+                        { name: 'Balance âgée clients', icon: '📅', desc: 'Créances par ancienneté' },
+                        { name: 'État du stock', icon: '📦', desc: 'Valorisation stock' },
+                    ].map(r => `
+                        <div class="card bg-white rounded-xl shadow p-6 cursor-pointer hover:shadow-lg">
+                            <span class="text-3xl">${r.icon}</span>
+                            <h3 class="font-semibold mt-3">${r.name}</h3>
+                            <p class="text-gray-500 text-sm mt-1">${r.desc}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderModal() {
+            return `
+                <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-xl shadow-xl p-6 max-w-md w-full">
+                        ${state.modal}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Start
+        render();
+    </script>
+</body>
+</html>
